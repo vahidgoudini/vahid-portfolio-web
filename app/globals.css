@@ -8,7 +8,7 @@
   --color-vercel-white: #ffffff;
   --color-vercel-ship: #ff5b4f;
   --color-vercel-preview: #de1d8d;
-  --color-vercel-develop: #0a72ef;
+  --color-vercel-develop: #ef4444;
   
   --shadow-border: 0px 0px 0px 1px rgba(0,0,0,0.08);
   --shadow-border-hover: 0px 0px 0px 1px rgba(0,0,0,0.12), 0px 4px 8px rgba(0,0,0,0.04);
@@ -110,4 +110,87 @@ body {
 }
 .animate-pulse-slow {
   animation: pulse-slow 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+/* استایل ادیتور WYSIWYG برای دارک مود */
+.quill-custom-dark .ql-toolbar {
+  border: 1px solid rgba(0,0,0,0.08) !important;
+  border-radius: 8px 8px 0 0;
+  background: #f9fafb;
+}
+.dark .quill-custom-dark .ql-toolbar {
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  background: #18181b;
+}
+.dark .quill-custom-dark .ql-stroke {
+  stroke: #a1a1aa !important;
+}
+.dark .quill-custom-dark .ql-fill {
+  fill: #a1a1aa !important;
+}
+.quill-custom-dark .ql-container {
+  border: 1px solid rgba(0,0,0,0.08) !important;
+  border-radius: 0 0 8px 8px;
+  min-height: 200px;
+  font-size: 14px;
+}
+.dark .quill-custom-dark .ql-container {
+  border: 1px solid rgba(255,255,255,0.08) !important;
+}
+.dark .quill-custom-dark .ql-editor {
+  color: #fafafa;
+}
+.quill-custom-dark .ql-editor.ql-blank::before {
+  color: #a1a1aa !important;
+  font-style: normal;
+}
+.tiptap-content {
+  outline: none;
+}
+.tiptap-content p {
+  margin-bottom: 0.5rem;
+  line-height: 1.7;
+}
+.tiptap-content h2 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+.tiptap-content h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+.tiptap-content ul, .tiptap-content ol {
+  padding-right: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.tiptap-content ul { list-style: disc; }
+.tiptap-content ol { list-style: decimal; }
+.tiptap-content blockquote {
+  border-right: 4px solid #d1d5db;
+  padding-right: 1rem;
+  color: #6b7280;
+}
+.dark .tiptap-content blockquote {
+  border-color: #4b5563;
+}
+.tiptap-content img {
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+  max-width: 100%;
+}
+@keyframes scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes scroll-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.animate-scroll-left {
+  animation: scroll-left 30s linear infinite;
+}
+.animate-scroll-right {
+  animation: scroll-right 30s linear infinite;
 }

@@ -19,7 +19,7 @@ export function About() {
   ];
 
   return (
-    <section id="about" className="relative z-10 w-full max-w-6xl mx-auto py-24 px-6">
+        <section id="about" className="relative z-10 w-full max-w-6xl mx-auto py-24 px-6 scroll-mt-24">
       <div className="text-center mb-16">
         <h2 className="text-3xl md:text-5xl font-semibold tracking-tight text-vercel-black dark:text-vercel-white">
           {isFa ? "درباره من" : "About Me"}

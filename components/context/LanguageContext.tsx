@@ -23,6 +23,7 @@ const translations = {
     hero_bio: "متخصص ارشد هوش مصنوعی، اتوماسیون کسب‌وکار و زیرساخت. من استراتژی‌های تجاری را با معماری سیستم‌های هوش مصنوعی ترکیب می‌کنم تا رشد و بهره‌وری سازمان شما را تضمین کنم.",
     hero_cta_primary: "رزرو جلسه مشاوره",
     hero_cta_secondary: "مشاهده نمونه‌کارها",
+    nav_blog: "وبلاگ", // این خط اضافه شد
   },
   en: {
     nav_services: "Services",
@@ -34,6 +35,7 @@ const translations = {
     hero_bio: "Senior AI Automation & Infrastructure Specialist. I blend business strategy with AI architecture to guarantee your organization's growth and productivity.",
     hero_cta_primary: "Book a Consultation",
     hero_cta_secondary: "View Case Studies",
+    nav_blog: "Blog", // این خط اضافه شد
   }
 };
 

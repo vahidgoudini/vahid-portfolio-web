@@ -1,0 +1,1 @@
+/blog/post/:slug  /blog/post?slug=:slug  200

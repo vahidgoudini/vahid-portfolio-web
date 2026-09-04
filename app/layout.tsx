@@ -1,26 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Vazirmatn } from "next/font/google";
-import { ThemeProvider } from "next-themes";
-import { LanguageProvider } from "../components/context/LanguageContext";
-import { Header } from "../components/layout/Header";
+import { Vazirmatn } from "next/font/google";
+import { Providers } from "../components/Providers";
+import { AppHeader } from "../components/layout/AppHeader";
+import { AppFooter } from "../components/layout/AppFooter"; // اضافه شد
 import { DarkModeRays } from "../components/ui/DarkModeRays";
 import "./globals.css";
 
-const geistSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist-sans",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
-
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
-  variable: "--font-vazirmatn",
   display: "swap",
 });
 
@@ -36,26 +23,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${vazirmatn.variable} font-sans antialiased`}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <LanguageProvider>
-            {/* کانتینر اصلی با رنگ پس‌زمینه */}
-            <div className="relative min-h-screen bg-white dark:bg-[#0a0a0a]">
-              
-              {/* افکت نورانی (در لایه 0) */}
-              <DarkModeRays />
-              
-              {/* هدر (در لایه 50) */}
-              <Header />
-              
-              {/* محتوای سایت (در لایه 10 تا روی نور قرار گیرد) */}
-              <div className="relative z-10">
-                {children}
-              </div>
-
+      <head>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+      </head>
+      <body className={`${vazirmatn.className} antialiased`}>
+        <Providers>
+          <div className="relative min-h-screen bg-white dark:bg-[#0a0a0a]">
+            <DarkModeRays />
+            <AppHeader />
+            <div className="relative z-10">
+              {children}
             </div>
-          </LanguageProvider>
-        </ThemeProvider>
+            <AppFooter /> {/* اضافه شد */}
+          </div>
+        </Providers>
       </body>
     </html>
   );

@@ -5,10 +5,12 @@ import { ThemeToggle } from "../ui/ThemeToggle"
 import { LanguageToggle } from "../ui/LanguageToggle"
 import { useLanguage } from "../context/LanguageContext"
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const { t } = useLanguage();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -23,11 +25,32 @@ export function Header() {
   }, [])
 
   const navLinks = [
-    { href: "#services", label: t('nav_services') },
-    { href: "#cases", label: t('nav_cases') },
-    { href: "#about", label: t('nav_about') },
-    { href: "#contact", label: t('nav_contact') },
+    { href: "/#services", label: t('nav_services') },
+    { href: "/#cases", label: t('nav_cases') },
+    { href: "/#about", label: t('nav_about') },
+    { href: "/blog", label: t('nav_blog') },
+    { href: "/#contact", label: t('nav_contact') },
   ]
+
+  // تابع هوشمند برای انتقال به صفحه اصلی و اسکرول پس از لود شدن داده‌ها
+  const handleNavClick = (e: React.MouseEvent, href: string) => {
+    // اگر لینک هشتگ دار بود (مثل /#services)
+    if (href.includes('#')) {
+      e.preventDefault();
+      const sectionId = href.split('#')[1];
+      
+      // ابتدا به صفحه اصلی برو
+      router.push('/');
+      
+      // بعد از لود شدن صفحه و داده‌ها (۵۰۰ میلی‌ثانیه تاخیر)، به سمت سکشن اسکرول کن
+      setTimeout(() => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 500);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full px-4 pt-4">
@@ -43,17 +66,20 @@ export function Header() {
         </Link>
         
         <div className="flex items-center gap-4 md:gap-8">
-          <ul className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} className="hover:text-vercel-black dark:hover:text-vercel-white transition-colors duration-200">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <ul className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <a 
+                href={link.href} 
+                onClick={(e) => handleNavClick(e, link.href)}
+                className="hover:text-vercel-black dark:hover:text-vercel-white transition-colors duration-200 cursor-pointer"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
           
-          {/* قرارگیری دکمه زبان کنار دارک مود */}
           <div className="flex items-center gap-2">
             <LanguageToggle />
             <ThemeToggle />

@@ -1,0 +1,356 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Trash2, PlusCircle, Loader2, UploadCloud, Pencil, XCircle, FileText } from "lucide-react";
+import dynamic from 'next/dynamic';
+import { useLanguage } from "../context/LanguageContext";
+
+const MDEditor = dynamic(() => import('@uiw/react-md-editor'), { ssr: false });
+
+export function BlogManager() {
+  const { lang } = useLanguage();
+  const isFa = lang === 'fa';
+  const [posts, setPosts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [inlineUploading, setInlineUploading] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const [formData, setFormData] = useState({
+    title_fa: "", title_en: "", slug: "", excerpt_fa: "", excerpt_en: "",
+    content_fa: "", content_en: "", cover_image_url: "", tags: "",
+    meta_title: "", meta_description: "",
+    is_published: true,
+    focus_keyword: "", related_keywords: "", content_type: "cluster", cover_image_alt: "",
+    categories_fa: "", categories_en: "",
+    faq_fa: "", faq_en: ""
+  });
+
+  useEffect(() => { fetchPosts(); }, []);
+
+  const fetchPosts = async () => {
+    setLoading(true);
+    const res = await fetch('/api/blog-posts');
+    if (res.ok) {
+      const data = await res.json();
+      setPosts(data);
+    }
+    setLoading(false);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    if (res.ok) {
+      const { publicUrl } = await res.json();
+      setFormData({ ...formData, cover_image_url: publicUrl });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert("خطا در آپلود عکس: " + (err.error || res.statusText));
+    }
+    setUploading(false);
+  };
+
+  const handleInlineImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, langType: 'fa' | 'en') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setInlineUploading(true);
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    if (res.ok) {
+      const { publicUrl } = await res.json();
+      const markdownImage = `\n![${file.name}](${publicUrl})\n`;
+      setFormData(prev => ({ ...prev, [`content_${langType}`]: (prev as any)[`content_${langType}`] + markdownImage }));
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert("Error uploading image: " + (err.error || res.statusText));
+    }
+    setInlineUploading(false);
+    e.target.value = "";
+  };
+
+  const handleEditClick = (post: any) => {
+    setEditingId(post.id);
+    setFormData({
+      title_fa: post.title_fa || "", title_en: post.title_en || "", slug: post.slug || "",
+      excerpt_fa: post.excerpt_fa || "", excerpt_en: post.excerpt_en || "",
+      content_fa: post.content_fa || "", content_en: post.content_en || "",
+      cover_image_url: post.cover_image_url || "", tags: post.tags ? post.tags.join(', ') : "",
+      meta_title: post.meta_title || "", meta_description: post.meta_description || "",
+      is_published: post.is_published !== undefined ? !!post.is_published : true,
+      focus_keyword: post.focus_keyword || "",
+      related_keywords: post.related_keywords ? post.related_keywords.join(', ') : "",
+      content_type: post.content_type || "cluster",
+      cover_image_alt: post.cover_image_alt || "",
+      categories_fa: post.categories_fa ? post.categories_fa.join(', ') : "",
+      categories_en: post.categories_en ? post.categories_en.join(', ') : "",
+      faq_fa: post.faq_fa || "", faq_en: post.faq_en || ""
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setFormData({
+      title_fa: "", title_en: "", slug: "", excerpt_fa: "", excerpt_en: "",
+      content_fa: "", content_en: "", cover_image_url: "", tags: "",
+      meta_title: "", meta_description: "", is_published: true,
+      focus_keyword: "", related_keywords: "", content_type: "cluster", cover_image_alt: "",
+      categories_fa: "", categories_en: "", faq_fa: "", faq_en: ""
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const tagsArray = formData.tags.split(',').map(tag => tag.trim()).filter(Boolean);
+    const relatedKeywordsArray = formData.related_keywords.split(',').map(k => k.trim()).filter(Boolean);
+    const catsFaArray = formData.categories_fa.split(',').map(c => c.trim()).filter(Boolean);
+    const catsEnArray = formData.categories_en.split(',').map(c => c.trim()).filter(Boolean);
+
+    let finalSlug = formData.slug.trim();
+    if (!finalSlug && formData.title_en) {
+      finalSlug = formData.title_en;
+    }
+    finalSlug = finalSlug.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+
+    const payload = {
+      title_fa: formData.title_fa, title_en: formData.title_en, slug: finalSlug,
+      excerpt_fa: formData.excerpt_fa, excerpt_en: formData.excerpt_en,
+      content_fa: formData.content_fa, content_en: formData.content_en,
+      cover_image_url: formData.cover_image_url, tags: tagsArray,
+      meta_title: formData.meta_title, meta_description: formData.meta_description,
+      is_published: formData.is_published,
+      focus_keyword: formData.focus_keyword,
+      related_keywords: relatedKeywordsArray,
+      content_type: formData.content_type,
+      cover_image_alt: formData.cover_image_alt,
+      categories_fa: catsFaArray,
+      categories_en: catsEnArray,
+      faq_fa: formData.faq_fa,
+      faq_en: formData.faq_en
+    };
+
+    if (editingId) {
+      const res = await fetch(`/api/blog-posts/${editingId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setPosts(posts.map(p => p.id === editingId ? updated : p));
+        handleCancelEdit();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert("خطا در ویرایش: " + (err.error || res.statusText));
+      }
+    } else {
+      const res = await fetch('/api/blog-posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        setPosts([created, ...posts]);
+        handleCancelEdit();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert("خطا در افزودن: " + (err.error || res.statusText));
+      }
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (confirm("آیا از حذف این مقاله مطمئن هستید؟")) {
+      const res = await fetch(`/api/blog-posts/${id}`, { method: 'DELETE' });
+      if (res.ok) setPosts(posts.filter(p => p.id !== id));
+    }
+  };
+
+  const inputClass = "w-full px-3 py-2 text-sm rounded-lg bg-transparent shadow-border dark:shadow-dark-border outline-none focus:shadow-border-hover text-vercel-black dark:text-vercel-white";
+
+  return (
+    <div className="mt-8 flex flex-col gap-8">
+
+      <div className="w-full p-8 rounded-2xl bg-white dark:bg-zinc-950 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.08)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08)]">
+        <h3 className="text-xl font-semibold text-vercel-black dark:text-vercel-white mb-6 flex items-center gap-2">
+          {editingId ? <><Pencil className="w-5 h-5" /> ویرایش مقاله</> : <><PlusCircle className="w-5 h-5" /> نوشتن مقاله جدید</>}
+        </h3>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+
+          {/* عکس کاور */}
+          <div>
+            <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-2">عکس کاور مقاله</label>
+            {formData.cover_image_url ? (
+              <div className="relative w-full h-40 rounded-lg overflow-hidden mb-2">
+                <img src={formData.cover_image_url} alt="preview" className="w-full h-full object-cover" />
+                <button type="button" onClick={() => setFormData({...formData, cover_image_url: ""})} className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full text-xs">X</button>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-neutral-300 dark:border-neutral-700 rounded-lg cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-900">
+                <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                  {uploading ? <Loader2 className="w-8 h-8 animate-spin text-neutral-400" /> : <UploadCloud className="w-8 h-8 text-neutral-400" />}
+                  <p className="text-sm text-neutral-500 mt-2">آپلود کاور</p>
+                </div>
+                <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+              </label>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input required value={formData.title_fa} onChange={e => setFormData({...formData, title_fa: e.target.value})} placeholder="عنوان فارسی" className={inputClass} />
+            <input required value={formData.title_en} onChange={e => setFormData({...formData, title_en: e.target.value})} placeholder="عنوان انگلیسی" className={inputClass} />
+            <input value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} placeholder="آدرس URL (اختیوری)" className={inputClass} />
+          </div>
+
+          {/* فیلدهای دسته‌بندی */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-vercel-develop uppercase mb-2">دسته‌بندی‌های فارسی (با کاما)</label>
+              <input required value={formData.categories_fa} onChange={e => setFormData({...formData, categories_fa: e.target.value})} placeholder="مثال: هوش مصنوعی, آموزش" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-vercel-develop uppercase mb-2">دسته‌بندی‌های انگلیسی (با کاما)</label>
+              <input required value={formData.categories_en} onChange={e => setFormData({...formData, categories_en: e.target.value})} placeholder="Example: AI, Tutorial" className={inputClass} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <textarea required value={formData.excerpt_fa} onChange={e => setFormData({...formData, excerpt_fa: e.target.value})} placeholder="خلاصه کوتاه (Excerpt) فارسی" rows={2} className={inputClass}></textarea>
+            <textarea required value={formData.excerpt_en} onChange={e => setFormData({...formData, excerpt_en: e.target.value})} placeholder="خلاصه کوتاه انگلیسی" rows={2} className={inputClass}></textarea>
+          </div>
+
+          {/* ادیتور Markdown فارسی با دکمه آپلود عکس */}
+          <div data-color-mode="light">
+            <div className="flex items-center gap-2 mb-2">
+              <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400">محتوای مقاله (فارسی)</label>
+              <label className="ml-auto cursor-pointer px-3 py-1.5 text-xs font-medium text-vercel-black bg-neutral-100 dark:bg-zinc-900 rounded-lg flex items-center gap-1 hover:bg-neutral-200 dark:hover:bg-zinc-800 transition-colors">
+                {inlineUploading ? <Loader2 className="w-3 h-3 animate-spin" /> : <UploadCloud className="w-3 h-3" />}
+                {isFa ? "آپلود عکس در متن" : "Upload Image"}
+                <input type="file" accept="image/*" onChange={(e) => handleInlineImageUpload(e, 'fa')} className="hidden" />
+              </label>
+            </div>
+            <MDEditor value={formData.content_fa} onChange={(val) => setFormData({...formData, content_fa: val || ""})} height={400} />
+          </div>
+
+          {/* ادیتور Markdown انگلیسی با دکمه آپلود عکس */}
+          <div data-color-mode="light" className="mt-4">
+            <div className="flex items-center gap-2 mb-2">
+              <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400">محتوای مقاله (انگلیسی)</label>
+              <label className="ml-auto cursor-pointer px-3 py-1.5 text-xs font-medium text-vercel-black bg-neutral-100 dark:bg-zinc-900 rounded-lg flex items-center gap-1 hover:bg-neutral-200 dark:hover:bg-zinc-800 transition-colors">
+                {inlineUploading ? <Loader2 className="w-3 h-3 animate-spin" /> : <UploadCloud className="w-3 h-3" />}
+                {isFa ? "آپلود عکس در متن" : "Upload Image"}
+                <input type="file" accept="image/*" onChange={(e) => handleInlineImageUpload(e, 'en')} className="hidden" />
+              </label>
+            </div>
+            <MDEditor value={formData.content_en} onChange={(val) => setFormData({...formData, content_en: val || ""})} height={400} />
+          </div>
+
+          {/* تنظیمات سئو */}
+          <div className="pt-4 border-t border-black/5 dark:border-white/5 mt-4">
+            <h4 className="text-xs font-bold text-vercel-develop uppercase mb-2">تنظیمات سئو (SEO)</h4>
+            <input value={formData.meta_title} onChange={e => setFormData({...formData, meta_title: e.target.value})} placeholder="متا تایتل (SEO Title)" className={`${inputClass} mb-2`} />
+            <textarea value={formData.meta_description} onChange={e => setFormData({...formData, meta_description: e.target.value})} placeholder="متا دیسکریپشن (Meta Description)" rows={2} className={inputClass}></textarea>
+          </div>
+
+          {/* فیلدهای پیشرفته سئو */}
+          <div className="pt-4 border-t border-black/5 dark:border-white/5 mt-4">
+            <h4 className="text-xs font-bold text-vercel-develop uppercase mb-2">تنظیمات پیشرفته سئو (Advanced SEO)</h4>
+            <input value={formData.focus_keyword} onChange={e => setFormData({...formData, focus_keyword: e.target.value})} placeholder="کلمه کلیدی اصلی (Focus Keyword)" className={`${inputClass} mb-2`} />
+            <input value={formData.related_keywords} onChange={e => setFormData({...formData, related_keywords: e.target.value})} placeholder="کلمات مرتبط (LSI - با کاما)" className={`${inputClass} mb-2`} />
+            <select value={formData.content_type} onChange={e => setFormData({...formData, content_type: e.target.value})} className={`${inputClass} mb-2`}>
+              <option value="cluster">محتوای خوشه‌ای (Cluster)</option>
+              <option value="pillar">محتوای ستونی (Pillar)</option>
+            </select>
+            <input value={formData.cover_image_alt} onChange={e => setFormData({...formData, cover_image_alt: e.target.value})} placeholder="متن جایگزین عکس کاور (Alt Text)" className={inputClass} />
+          </div>
+
+          {/* سوالات متداول (FAQ) */}
+          <div className="pt-4 border-t border-black/5 dark:border-white/5 mt-4">
+            <h4 className="text-xs font-bold text-vercel-develop uppercase mb-2">سوالات متداول (FAQ)</h4>
+            <p className="text-xs text-neutral-500 mb-2">هر سوال در یک خط. فرمت: سوال | جواب</p>
+            <textarea value={formData.faq_fa} onChange={e => setFormData({...formData, faq_fa: e.target.value})} placeholder="این پست چیست؟|توضیحات مربوطه&#10;قیمت چقدر است؟|رایگان است" rows={3} className={`${inputClass} mb-2`} />
+            <textarea value={formData.faq_en} onChange={e => setFormData({...formData, faq_en: e.target.value})} placeholder="What is this?|Relevant answer&#10;Is it free?|Yes it is" rows={3} className={inputClass} />
+          </div>
+
+          <input value={formData.tags} onChange={e => setFormData({...formData, tags: e.target.value})} placeholder="تگ‌ها (با کاما): AI, Next.js" className={inputClass} />
+
+          <div className="flex gap-4 pt-2 items-center">
+            <button
+              type="button"
+              onClick={() => setFormData({...formData, is_published: !formData.is_published})}
+              className={`px-4 py-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                formData.is_published
+                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                  : "bg-neutral-100 text-neutral-500 dark:bg-zinc-900 dark:text-neutral-400"
+              }`}
+            >
+              <div className={`w-10 h-5 rounded-full relative transition-colors ${formData.is_published ? "bg-green-500" : "bg-neutral-300 dark:bg-zinc-700"}`}>
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${formData.is_published ? "left-0.5" : "left-5"}`}></div>
+              </div>
+              {formData.is_published ? (isFa ? "منتشر شده" : "Published") : (isFa ? "پیش‌نویس" : "Draft")}
+            </button>
+
+            <button type="submit" className="px-6 py-2.5 text-sm font-medium text-white bg-vercel-black dark:bg-vercel-white dark:text-vercel-black rounded-lg">
+              {editingId ? (isFa ? "ثبت تغییرات" : "Update Post") : (isFa ? "ذخیره مقاله" : "Save Post")}
+            </button>
+
+            {editingId && (
+              <button type="button" onClick={handleCancelEdit} className="px-6 py-2.5 text-sm font-medium text-red-500 border border-red-500/30 rounded-lg flex items-center gap-1">
+                <XCircle className="w-4 h-4" /> {isFa ? "لغو ویرایش" : "Cancel"}
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      {/* لیست مقالات */}
+      <div className="w-full p-8 rounded-2xl bg-white dark:bg-zinc-950 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.08)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08)]">
+        <h3 className="text-xl font-semibold text-vercel-black dark:text-vercel-white mb-6">مقالات فعلی</h3>
+        {loading ? (
+          <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-neutral-400" /></div>
+        ) : (
+          <div className="space-y-3">
+            {posts.map(post => (
+              <div key={post.id} className={`flex items-center justify-between p-3 rounded-lg ${editingId === post.id ? 'bg-blue-50 dark:bg-blue-950/30' : 'bg-neutral-50 dark:bg-zinc-900/50'}`}>
+                <div className="flex items-center gap-3">
+                  {post.cover_image_url ? (
+                    <img src={post.cover_image_url} alt={post.title_fa} className="w-12 h-12 rounded-lg object-cover" />
+                  ) : (
+                    <div className="w-12 h-12 rounded-lg bg-neutral-200 dark:bg-zinc-800 flex items-center justify-center">
+                      <FileText className="w-5 h-5 text-neutral-400" />
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-medium text-vercel-black dark:text-vercel-white text-sm">{post.title_fa}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <p className="text-xs text-neutral-500">/blog/{post.slug}</p>
+                      <span className={`px-2 py-0.5 text-[10px] font-medium rounded-full ${post.is_published ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-neutral-200 text-neutral-500 dark:bg-zinc-800 dark:text-neutral-400'}`}>
+                        {post.is_published ? (isFa ? 'منتشر شده' : 'Published') : (isFa ? 'پیش‌نویس' : 'Draft')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => handleEditClick(post)} className="p-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded-lg transition-colors">
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => handleDelete(post.id)} className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

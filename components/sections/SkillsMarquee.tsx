@@ -27,25 +27,23 @@ export function SkillsMarquee() {
     { icon: BrainCircuit, label: isFa ? "اولاما" : "Ollama" },
   ];
 
-  // تکرار آرایه‌ها برای لوپ بی‌نهایت (دقیقا ۲ برابر برای translateX -50%)
   const skillsRow1 = [...baseSkillsRow1, ...baseSkillsRow1];
   const skillsRow2 = [...baseSkillsRow2, ...baseSkillsRow2];
 
-  // استایل ماسک برای محو شدن لبه‌ها
+  const pillClass = "flex items-center gap-2 flex-shrink-0 h-12 px-4 mr-4 rounded-full bg-white dark:bg-zinc-900 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.08)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08)] transition-shadow duration-300 hover:shadow-[0px_0px_0px_1px_rgba(0,0,0,0.12),0px_4px_8px_rgba(0,0,0,0.04)] dark:hover:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.12),0px_4px_8px_rgba(0,0,0,0.3)]";
+
+  // استایل ماسک برای محو کردن واقعی لبه‌ها (بدون استفاده از رنگ)
   const maskStyle = {
     WebkitMaskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
-    maskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+    maskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)"
   };
 
-  // کلاس کپسول (Shadow-as-border)
-  const pillClass = "flex items-center gap-2 flex-shrink-0 h-12 px-5 rounded-full bg-white dark:bg-zinc-900 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.08)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08)] transition-shadow duration-300 hover:shadow-[0px_0px_0px_1px_rgba(0,0,0,0.12),0px_4px_8px_rgba(0,0,0,0.04)] dark:hover:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.12),0px_4px_8px_rgba(0,0,0,0.3)]";
-
   return (
-    <div className="relative w-full mt-24 flex flex-col gap-6 items-center">
+    <div className="relative w-full mt-24 flex flex-col gap-4 overflow-hidden">
       
       {/* ردیف اول (حرکت به چپ) */}
-      <div className="w-full overflow-hidden" style={maskStyle}>
-        <div className="flex gap-4 w-max animate-marquee-rtl hover:[animation-play-state:paused]">
+      <div className="relative w-full overflow-hidden" style={maskStyle}>
+        <div className="flex w-max animate-marquee-rtl hover:[animation-play-state:paused]">
           {skillsRow1.map((skill, i) => (
             <div key={`r1-${i}`} className={pillClass}>
               <skill.icon className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
@@ -56,8 +54,8 @@ export function SkillsMarquee() {
       </div>
 
       {/* ردیف دوم (حرکت به راست - جهت خلاف) */}
-      <div className="w-full overflow-hidden" style={maskStyle}>
-        <div className="flex gap-4 w-max animate-marquee-ltr hover:[animation-play-state:paused]">
+      <div className="relative w-full overflow-hidden" style={maskStyle}>
+        <div className="flex w-max animate-marquee-ltr hover:[animation-play-state:paused]">
           {skillsRow2.map((skill, i) => (
             <div key={`r2-${i}`} className={pillClass}>
               <skill.icon className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />

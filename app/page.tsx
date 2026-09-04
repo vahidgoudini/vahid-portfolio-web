@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion"
 import { Button } from "../components/ui/button"
 import { ArrowLeft, Sparkles } from "lucide-react"
 import { RetroGrid } from "../components/ui/RetroGrid"
@@ -10,6 +11,7 @@ import { About } from "../components/sections/About"
 import { CTA } from "../components/sections/CTA"
 import { Footer } from "../components/sections/Footer"
 import { useLanguage } from "../components/context/LanguageContext"
+import { PortraitCursor } from "../components/ui/PortraitCursor"
 
 export default function Home() {
   const { t } = useLanguage();
@@ -22,6 +24,10 @@ export default function Home() {
         <RetroGrid />
 
         <div className="w-full max-w-3xl flex flex-col items-center text-center gap-8">
+          
+          {/* نمایش پرتره تعاملی بالای نام */}
+          <PortraitCursor />
+
           <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-vercel-black bg-white/80 backdrop-blur-sm shadow-border dark:text-vercel-white dark:bg-zinc-900/80 dark:shadow-dark-border animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t('hero_badge')}</span>
@@ -35,14 +41,19 @@ export default function Home() {
             {t('hero_bio')}
           </p>
 
+          {/* دکمه‌های هیرو با لینک اسکرول */}
           <div className="flex flex-col sm:flex-row items-center gap-3 mt-4 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-            <Button variant="primary">
-              {t('hero_cta_primary')}
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <Button variant="secondary">
-              {t('hero_cta_secondary')}
-            </Button>
+            <a href="#contact" className="w-full sm:w-auto">
+              <Button variant="primary" className="w-full sm:w-auto">
+                {t('hero_cta_primary')}
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+            </a>
+            <a href="#cases" className="w-full sm:w-auto">
+              <Button variant="secondary" className="w-full sm:w-auto">
+                {t('hero_cta_secondary')}
+              </Button>
+            </a>
           </div>
         </div>
 
@@ -63,8 +74,6 @@ export default function Home() {
       {/* بخش فراخوان به اقدام (CTA) */}
       <CTA />
 
-      {/* فوتر سایت */}
-      <Footer />
 
     </main>
   )
