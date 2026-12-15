@@ -2,7 +2,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { useLanguage } from "../../../components/context/LanguageContext";
-import { Loader2, Clock, Eye, ThumbsUp, Link as LinkIcon, Check, Send, List, Star } from "lucide-react";
+import { Loader2, Clock, Eye, ThumbsUp, ThumbsDown, Link as LinkIcon, Check, List, Star } from "lucide-react";
 import { BaleIcon } from "../../../components/ui/BaleIcon";
 import { XIcon } from "../../../components/ui/XIcon";
 import { LinkedInIcon } from "../../../components/ui/LinkedInIcon";
@@ -24,8 +24,6 @@ export default function SinglePostPage() {
 
   const [post, setPost] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [likes, setLikes] = useState(0);
-  const [hasLiked, setHasLiked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [comments, setComments] = useState<any[]>([]);
   const [related, setRelated] = useState<any[]>([]);
@@ -33,18 +31,40 @@ export default function SinglePostPage() {
   const [commentStatus, setCommentStatus] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
 
+  // امتیازدهی ستاره‌ای
+  const [ratingAvg, setRatingAvg] = useState(0);
+  const [ratingCount, setRatingCount] = useState(0);
+  const [userRating, setUserRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [hasRated, setHasRated] = useState(false);
+
+  // دکمه‌های پسندیدم/نپسندیدم
+  const [helpfulYes, setHelpfulYes] = useState(0);
+  const [helpfulNo, setHelpfulNo] = useState(0);
+  const [helpfulVote, setHelpfulVote] = useState<"yes" | "no" | null>(null);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     if (slug) {
-      const likedKey = `liked_${slug}`;
-      if (localStorage.getItem(likedKey)) setHasLiked(true);
+      const ratedKey = `rated_${slug}`;
+      const savedRating = localStorage.getItem(ratedKey);
+      if (savedRating) {
+        setHasRated(true);
+        setUserRating(parseInt(savedRating, 10));
+      }
+      const helpfulKey = `helpful_${slug}`;
+      const savedVote = localStorage.getItem(helpfulKey) as "yes" | "no" | null;
+      if (savedVote) setHelpfulVote(savedVote);
 
       const fetchPost = async () => {
         const res = await fetch(`/api/public/blog-posts/${slug}`);
         if (res.ok) {
           const { post: data, comments: commentsData, related: relatedData } = await res.json();
           setPost(data);
-          setLikes(data.likes || 0);
+          setRatingCount(data.rating_count || 0);
+          setRatingAvg(data.rating_count > 0 ? data.rating_sum / data.rating_count : 0);
+          setHelpfulYes(data.helpful_yes || 0);
+          setHelpfulNo(data.helpful_no || 0);
           document.title = data.meta_title || data.title_en;
 
           const script = document.createElement('script');
@@ -56,7 +76,14 @@ export default function SinglePostPage() {
             "image": [data.cover_image_url],
             "datePublished": data.created_at,
             "author": { "@type": "Person", "name": "Vahid Goudini" },
-            "publisher": { "@type": "Organization", "name": "Vahid Goudini" }
+            "publisher": { "@type": "Organization", "name": "Vahid Goudini" },
+            ...(data.rating_count > 0 ? {
+              "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": (data.rating_sum / data.rating_count).toFixed(1),
+                "ratingCount": data.rating_count
+              }
+            } : {})
           });
           document.head.appendChild(script);
 
@@ -87,14 +114,36 @@ export default function SinglePostPage() {
     return { modifiedHtml: modified, toc: items };
   }, [post, isFa]);
 
-  const handleLike = async () => {
-    if (hasLiked) return;
-    const res = await fetch(`/api/public/blog-posts/${slug}/like`, { method: 'POST' });
+  const handleRate = async (value: number) => {
+    if (hasRated || !post) return;
+    setUserRating(value);
+    setHasRated(true);
+    localStorage.setItem(`rated_${slug}`, String(value));
+    const res = await fetch(`/api/public/blog-posts/${slug}/rate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating: value }),
+    });
     if (res.ok) {
-      const { likes: newLikes } = await res.json();
-      setLikes(newLikes);
-      setHasLiked(true);
-      localStorage.setItem(`liked_${slug}`, 'true');
+      const { average, count } = await res.json();
+      setRatingAvg(average);
+      setRatingCount(count);
+    }
+  };
+
+  const handleHelpful = async (vote: "yes" | "no") => {
+    if (helpfulVote || !post) return;
+    setHelpfulVote(vote);
+    localStorage.setItem(`helpful_${slug}`, vote);
+    const res = await fetch(`/api/public/blog-posts/${slug}/helpful`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vote }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setHelpfulYes(data.helpful_yes);
+      setHelpfulNo(data.helpful_no);
     }
   };
 
@@ -126,7 +175,7 @@ export default function SinglePostPage() {
   const wordCount = modifiedHtml?.replace(/<[^>]*>/g, '').split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
   const publishDate = new Date(post.created_at).toLocaleDateString(isFa ? 'fa-IR' : 'en-US');
-  const rating = Math.min(5, Math.ceil(likes / 10) || 5);
+  const displayRating = hoverRating || userRating || Math.round(ratingAvg);
 
   const faqRaw = isFa ? post.faq_fa : post.faq_en;
   const faqItems = faqRaw ? faqRaw.split('\n').map((line: string) => {
@@ -157,8 +206,8 @@ export default function SinglePostPage() {
 
           <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-8">{isFa ? post.excerpt_fa : post.excerpt_en}</p>
 
-          <div className="relative w-full h-72 rounded-2xl overflow-hidden mb-12">
-            {post.cover_image_url ? <img src={post.cover_image_url} alt={post.cover_image_alt || (isFa ? post.title_fa : post.title_en)} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center bg-neutral-100 dark:bg-zinc-900"><Loader2 className="w-8 h-8 text-neutral-300" /></div>}
+          <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-12">
+            {post.cover_image_url ? <img src={post.cover_image_url} alt={post.cover_image_alt || (isFa ? post.title_fa : post.title_en)} className="w-full h-full object-contain" /> : <div className="w-full h-full flex items-center justify-center bg-neutral-100 dark:bg-zinc-900"><Loader2 className="w-8 h-8 text-neutral-300" /></div>}
           </div>
 
           {toc.length > 0 && (
@@ -205,23 +254,64 @@ export default function SinglePostPage() {
           </div>
         )}
 
-        <div className="mt-8 pt-6 border-t border-black/5 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <button onClick={handleLike} disabled={hasLiked} className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${hasLiked ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 cursor-not-allowed' : 'bg-neutral-100 dark:bg-zinc-900 hover:bg-neutral-200 dark:hover:bg-zinc-800'}`}>
-              <ThumbsUp className="w-4 h-4" /> {hasLiked ? (isFa ? "لایک شد" : "Liked") : (isFa ? "مقاله مفید بود" : "Helpful")}
-            </button>
+        {/* بخش امتیازدهی و بازخورد */}
+        <div className="mt-8 pt-6 border-t border-black/5 dark:border-white/5 flex flex-col gap-6">
+
+          {/* ستاره‌های امتیازدهی */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className={`w-4 h-4 ${i < rating ? 'text-yellow-400 fill-yellow-400' : 'text-neutral-300 dark:text-neutral-700'}`} />
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  disabled={hasRated}
+                  onClick={() => handleRate(star)}
+                  onMouseEnter={() => !hasRated && setHoverRating(star)}
+                  onMouseLeave={() => setHoverRating(0)}
+                  className={hasRated ? "cursor-default" : "cursor-pointer"}
+                >
+                  <Star className={`w-6 h-6 transition-colors ${star <= displayRating ? 'text-yellow-400 fill-yellow-400' : 'text-neutral-300 dark:text-neutral-700'}`} />
+                </button>
               ))}
-              <span className="text-xs text-neutral-500 mr-1">({likes})</span>
+              <span className="text-sm text-neutral-500 mr-2">
+                {ratingCount > 0 ? `${ratingAvg.toFixed(1)} (${ratingCount} ${isFa ? 'رأی' : 'votes'})` : (isFa ? 'اولین امتیاز را ثبت کنید' : 'Be the first to rate')}
+              </span>
             </div>
+
+            <button onClick={handleCopyLink} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-vercel-black dark:text-vercel-white bg-neutral-100 dark:bg-zinc-900 rounded-lg hover:bg-neutral-200 dark:hover:bg-zinc-800 transition-colors">
+              {copied ? <Check className="w-4 h-4 text-green-500" /> : <LinkIcon className="w-4 h-4" />}
+              {copied ? (isFa ? "کپی شد!" : "Copied!") : (isFa ? "کپی لینک" : "Copy Link")}
+            </button>
           </div>
 
-          <button onClick={handleCopyLink} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-vercel-black dark:text-vercel-white bg-neutral-100 dark:bg-zinc-900 rounded-lg hover:bg-neutral-200 dark:hover:bg-zinc-800 transition-colors">
-            {copied ? <Check className="w-4 h-4 text-green-500" /> : <LinkIcon className="w-4 h-4" />}
-            {copied ? (isFa ? "کپی شد!" : "Copied!") : (isFa ? "کپی لینک" : "Copy Link")}
-          </button>
+          {/* دکمه‌های پسندیدم / نپسندیدم */}
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-neutral-500">{isFa ? "آیا این مقاله مفید بود؟" : "Was this article helpful?"}</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleHelpful("yes")}
+                disabled={!!helpfulVote}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                  helpfulVote === "yes"
+                    ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                    : "bg-neutral-100 dark:bg-zinc-900 hover:bg-neutral-200 dark:hover:bg-zinc-800"
+                } ${helpfulVote && helpfulVote !== "yes" ? "opacity-50" : ""}`}
+              >
+                <ThumbsUp className="w-3.5 h-3.5" /> {helpfulYes}
+              </button>
+              <button
+                onClick={() => handleHelpful("no")}
+                disabled={!!helpfulVote}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                  helpfulVote === "no"
+                    ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                    : "bg-neutral-100 dark:bg-zinc-900 hover:bg-neutral-200 dark:hover:bg-zinc-800"
+                } ${helpfulVote && helpfulVote !== "no" ? "opacity-50" : ""}`}
+              >
+                <ThumbsDown className="w-3.5 h-3.5" /> {helpfulNo}
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="mt-16 p-6 rounded-2xl bg-white dark:bg-zinc-950 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.08)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08)] flex flex-col sm:flex-row items-center gap-4">
@@ -246,7 +336,7 @@ export default function SinglePostPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {related.map((p) => (
                 <Link href={`/blog/${p.slug}`} key={p.id} className="group block rounded-xl overflow-hidden bg-white dark:bg-zinc-950 hover:shadow-lg transition-all">
-                  <div className="relative w-full h-32 overflow-hidden">
+                  <div className="relative w-full aspect-video overflow-hidden">
                     {p.cover_image_url ? <img src={p.cover_image_url} alt={p.title_en} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="w-full h-full flex items-center justify-center bg-neutral-100 dark:bg-zinc-900"><Loader2 className="w-6 h-6 text-neutral-300" /></div>}
                   </div>
                   <div className="p-4"><h3 className="text-sm font-semibold text-vercel-black dark:text-vercel-white mb-1 line-clamp-2">{isFa ? p.title_fa : p.title_en}</h3></div>
