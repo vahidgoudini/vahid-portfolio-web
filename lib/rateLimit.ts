@@ -18,11 +18,15 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
 
 export function clientIp(req: Request): string {
   const h = req.headers
-  const cf = h.get('cf-connecting-ip')
-  if (cf) return cf.trim()
-  const real = h.get('x-real-ip')
-  if (real) return real.trim()
+  // هدر Cloudflare فقط وقتی قابل‌اعتماد است که سایت واقعاً پشت آن باشد (TRUST_CF_HEADER=1)
+  if (process.env.TRUST_CF_HEADER === '1') {
+    const cf = h.get('cf-connecting-ip')
+    if (cf) return cf.trim()
+  }
+  // آخرین مقدار X-Forwarded-For را وب‌سرور خودمان اضافه می‌کند و قابل جعل نیست
   const xff = h.get('x-forwarded-for')
   if (xff) return xff.split(',').pop()!.trim()
+  const real = h.get('x-real-ip')
+  if (real) return real.trim()
   return 'unknown'
 }
