@@ -20,6 +20,21 @@ export function CTA() {
   const [form, setForm] = useState({ name: "", phone: "", email: "", service: "", message: "" });
   const [turnstileToken, setTurnstileToken] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [services, setServices] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetch('/api/public/services')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => { if (Array.isArray(rows)) setServices(rows.filter((r: any) => r.slug)); })
+      .catch(() => {});
+    // لینک /?service=<slug> فرم را با همان خدمت باز می‌کند
+    const svc = new URLSearchParams(window.location.search).get('service');
+    if (svc) {
+      setForm((f) => ({ ...f, service: svc }));
+      setIsModalOpen(true);
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,6 +69,19 @@ export function CTA() {
     }
     setLoading(false);
   };
+
+  const fallbackOptions = [
+    { value: 'AI', label: isFa ? "هوش مصنوعی و اتوماسیون" : "AI & Automation" },
+    { value: 'Infrastructure', label: isFa ? "زیرساخت و سرور" : "Infrastructure" },
+    { value: 'Marketing', label: isFa ? "دیجیتال مارکتینگ" : "Digital Marketing" },
+    { value: 'Development', label: isFa ? "توسعه وب" : "Web Development" },
+  ];
+  const options = services.length
+    ? services.map((sv: any) => ({
+        value: sv.slug as string,
+        label: (isFa ? (sv.title_fa || sv.title_en) : (sv.title_en || sv.title_fa)) as string,
+      }))
+    : fallbackOptions;
 
   const inputClass = "w-full px-4 py-3 text-sm rounded-xl bg-neutral-100 dark:bg-zinc-800 text-vercel-black dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 outline-none focus:ring-2 focus:ring-vercel-focus shadow-[0px_0px_0px_1px_rgba(0,0,0,0.05)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.05)] transition-all";
 
@@ -103,10 +131,7 @@ export function CTA() {
                     <input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder={isFa ? "ایمیل (اختیاری)" : "Email (Optional)"} className={inputClass} />
                     <select required value={form.service} onChange={e => setForm({...form, service: e.target.value})} className={inputClass}>
                       <option value="" disabled>{isFa ? "انتخاب خدمت" : "Select Service"}</option>
-                      <option value="AI">{isFa ? "هوش مصنوعی و اتوماسیون" : "AI & Automation"}</option>
-                      <option value="Infrastructure">{isFa ? "زیرساخت و سرور" : "Infrastructure"}</option>
-                      <option value="Marketing">{isFa ? "دیجیتال مارکتینگ" : "Digital Marketing"}</option>
-                      <option value="Development">{isFa ? "توسعه وب" : "Web Development"}</option>
+                      {options.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
                     </select>
                     <textarea value={form.message} onChange={e => setForm({...form, message: e.target.value})} placeholder={isFa ? "توضیحات شما" : "Your Message"} rows={3} className={inputClass}></textarea>
 

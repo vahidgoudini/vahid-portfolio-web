@@ -35,6 +35,7 @@ export function PostView({ slug, initialPost, initialComments, initialRelated }:
   const [commentForm, setCommentForm] = useState({ name: "", message: "" });
   const [commentStatus, setCommentStatus] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   // امتیازدهی ستاره‌ای
   const [ratingAvg, setRatingAvg] = useState(initialPost.rating_count > 0 ? initialPost.rating_sum / initialPost.rating_count : 0);
@@ -144,9 +145,19 @@ export function PostView({ slug, initialPost, initialComments, initialRelated }:
     const res = await fetch('/api/public/comments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ post_id: post.id, name: commentForm.name, message: commentForm.message }),
+      body: JSON.stringify({ post_id: post.id, name: commentForm.name, message: commentForm.message, turnstileToken }),
     });
+    if (!res.ok) {
+      const d = await res.json().catch(() => null);
+      alert(d?.error || (isFa ? "خطا در ارسال نظر" : "Error posting comment"));
+      setCommentStatus("");
+      setTurnstileToken("");
+      setCaptchaKey((k) => k + 1);
+      return;
+    }
     if (res.ok) {
+      setTurnstileToken("");
+      setCaptchaKey((k) => k + 1);
       setCommentStatus("success");
       setCommentForm({ name: "", message: "" });
       setTimeout(() => setCommentStatus(""), 3000);
@@ -335,7 +346,7 @@ export function PostView({ slug, initialPost, initialComments, initialRelated }:
           <form onSubmit={handleCommentSubmit} className="mb-8 space-y-3">
             <input type="text" required value={commentForm.name} onChange={(e) => setCommentForm({...commentForm, name: e.target.value})} placeholder={isFa ? "نام شما" : "Your Name"} className="w-full px-4 py-2 text-sm rounded-lg bg-transparent shadow-border dark:shadow-dark-border outline-none focus:shadow-border-hover text-vercel-black dark:text-vercel-white" />
             <textarea required value={commentForm.message} onChange={(e) => setCommentForm({...commentForm, message: e.target.value})} placeholder={isFa ? "نظر خود را بنویسید..." : "Write your comment..."} rows={3} className="w-full px-4 py-2 text-sm rounded-lg bg-transparent shadow-border dark:shadow-dark-border outline-none focus:shadow-border-hover text-vercel-black dark:text-vercel-white"></textarea>
-            <div className="flex justify-start"><TurnstileWidget onVerify={setTurnstileToken} /></div>
+            <div className="flex justify-start"><TurnstileWidget key={captchaKey} onVerify={setTurnstileToken} /></div>
             <button type="submit" disabled={commentStatus === "loading"} className="px-6 py-2 text-sm font-medium text-white bg-vercel-black dark:bg-vercel-white dark:text-vercel-black rounded-lg disabled:opacity-50">{commentStatus === "loading" ? "..." : isFa ? "ارسال نظر" : "Post Comment"}</button>
             {commentStatus === "success" && <p className="text-xs text-green-500 mt-2">{isFa ? "نظر شما ثبت شد و پس از تایید نمایش داده می‌شود." : "Your comment has been submitted and is awaiting approval."}</p>}
           </form>
