@@ -11,6 +11,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.8",
+    "@tiptap/extension-code-block-lowlight": "^3.29.2",
     "@tiptap/extension-image": "^3.29.2",
     "@tiptap/extension-link": "^3.29.2",
     "@tiptap/extension-text-align": "^3.29.2",
@@ -23,6 +24,7 @@
     "dotenv": "^17.4.2",
     "framer-motion": "^12.42.2",
     "jsonwebtoken": "^9.0.3",
+    "lowlight": "^3.3.0",
     "lucide-react": "^1.25.0",
     "marked": "^18.0.7",
     "mysql2": "^3.24.2",

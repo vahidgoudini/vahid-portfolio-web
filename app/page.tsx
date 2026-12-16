@@ -8,6 +8,7 @@ import { SkillsMarquee } from "../components/sections/SkillsMarquee"
 import { Services } from "../components/sections/Services"
 import { CaseStudies } from "../components/sections/CaseStudies"
 import { About } from "../components/sections/About"
+import { BlogCarousel } from "../components/sections/BlogCarousel"
 import { CTA } from "../components/sections/CTA"
 import { Footer } from "../components/sections/Footer"
 import { useLanguage } from "../components/context/LanguageContext"
@@ -18,13 +19,13 @@ export default function Home() {
 
   return (
     <main className="relative flex min-h-screen flex-col items-center">
-      
+
       {/* بخش هیرو */}
       <section className="relative z-10 w-full flex flex-col items-center justify-center min-h-screen py-32 px-6 overflow-hidden">
         <RetroGrid />
 
         <div className="w-full max-w-3xl flex flex-col items-center text-center gap-8">
-          
+
           {/* نمایش پرتره تعاملی بالای نام */}
           <PortraitCursor />
 
@@ -70,6 +71,9 @@ export default function Home() {
 
       {/* بخش درباره من */}
       <About />
+
+      {/* بخش آخرین مقالات وبلاگ (کروسل) */}
+      <BlogCarousel />
 
       {/* بخش فراخوان به اقدام (CTA) */}
       <CTA />

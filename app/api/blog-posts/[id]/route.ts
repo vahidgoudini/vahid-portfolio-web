@@ -18,7 +18,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     title_fa=?, title_en=?, slug=?, excerpt_fa=?, excerpt_en=?, content_fa=?, content_en=?,
     cover_image_url=?, tags=?, meta_title=?, meta_description=?, meta_title_en=?, meta_description_en=?,
     is_published=?, focus_keyword=?, related_keywords=?, content_type=?, cover_image_alt=?,
-    categories_fa=?, categories_en=?, faq_fa=?, faq_en=?
+    categories_fa=?, categories_en=?, faq_fa=?, faq_en=?, canonical_url=?
     WHERE id=?`
 
   const values = [
@@ -29,7 +29,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     body.is_published ? 1 : 0, body.focus_keyword,
     JSON.stringify(body.related_keywords || []), body.content_type, body.cover_image_alt,
     JSON.stringify(body.categories_fa || []), JSON.stringify(body.categories_en || []),
-    body.faq_fa, body.faq_en, id,
+    body.faq_fa, body.faq_en, body.canonical_url || null, id,
   ]
 
   await query(sql, values)

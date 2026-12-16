@@ -9,7 +9,7 @@ import { BlogManager } from "../../components/admin/BlogManager";
 import { CommentsManager } from "../../components/admin/CommentsManager";
 import { SettingsManager } from "../../components/admin/SettingsManager";
 import { useLanguage } from "../../components/context/LanguageContext";
-import { Loader2, Settings, LayoutDashboard, Briefcase, FileText, Mail, PenTool, MessageSquare, SlidersHorizontal } from "lucide-react";
+import { Loader2, Settings, LayoutDashboard, Briefcase, FileText, Mail, PenTool, MessageSquare, SlidersHorizontal, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { PagesManager } from "../../components/admin/PagesManager";
 
 export default function AdminDashboard() {
@@ -19,9 +19,9 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState({ services: 0, cases: 0, posts: 0, consultations: 0 });
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    // احراز هویت توسط proxy.ts سمت سرور کنترل می‌شود؛ اینجا فقط آمار را می‌گیریم
     const fetchStats = async () => {
       const res = await fetch('/api/admin/stats');
       if (res.ok) {
@@ -69,13 +69,17 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-neutral-50 dark:bg-[#0a0a0a] flex">
 
       {/* سایدبار */}
-      <aside className={`w-64 bg-white dark:bg-zinc-950 ${isRTL ? 'border-l' : 'border-r'} border-black/5 dark:border-white/5 p-4 flex flex-col h-screen sticky top-0 z-50`}>
-        <div className="flex items-center gap-2 font-semibold text-vercel-black dark:text-vercel-white mb-8 p-2">
-          <Settings className="w-5 h-5" />
+      <aside
+        className={`bg-white dark:bg-zinc-950 ${isRTL ? 'border-l' : 'border-r'} border-black/5 dark:border-white/5 flex flex-col h-screen sticky top-0 z-50 transition-all duration-300 overflow-hidden ${
+          sidebarOpen ? 'w-64 p-4' : 'w-0 p-0'
+        }`}
+      >
+        <div className={`flex items-center gap-2 font-semibold text-vercel-black dark:text-vercel-white mb-8 p-2 whitespace-nowrap ${!sidebarOpen ? 'opacity-0' : 'opacity-100'} transition-opacity`}>
+          <Settings className="w-5 h-5 flex-shrink-0" />
           <span>Vahid Admin</span>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto">
+        <nav className="flex-1 space-y-1 overflow-y-auto whitespace-nowrap">
           {menuItems.map((item) => (
             <button
               key={item.id}
@@ -86,19 +90,27 @@ export default function AdminDashboard() {
                   : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-zinc-900"
               }`}
             >
-              <item.icon className="w-4 h-4" />
+              <item.icon className="w-4 h-4 flex-shrink-0" />
               {item.label}
             </button>
           ))}
         </nav>
 
-        <div className="mt-auto pt-4 border-t border-black/5 dark:border-white/5">
+        <div className="mt-auto pt-4 border-t border-black/5 dark:border-white/5 whitespace-nowrap">
           <LogoutButton />
         </div>
       </aside>
 
       {/* محتوای اصلی */}
       <main className="flex-1 p-8 overflow-y-auto">
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="mb-6 p-2 rounded-lg bg-white dark:bg-zinc-950 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.08)] dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08)] hover:bg-neutral-100 dark:hover:bg-zinc-900 transition-colors text-vercel-black dark:text-vercel-white"
+          title={sidebarOpen ? (isRTL ? "بستن منو" : "Hide sidebar") : (isRTL ? "باز کردن منو" : "Show sidebar")}
+        >
+          {sidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
+        </button>
+
         {activeTab === 'dashboard' && (
           <div>
             <h1 className="text-3xl font-semibold text-vercel-black dark:text-vercel-white mb-2">

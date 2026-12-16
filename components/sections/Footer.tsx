@@ -14,10 +14,10 @@ export function Footer() {
   const isFa = lang === 'fa';
 
   const navLinks = [
-    { href: "#services", label: isFa ? "خدمات" : "Services" },
-    { href: "#cases", label: isFa ? "نمونه‌کارها" : "Case Studies" },
-    { href: "#about", label: isFa ? "درباره من" : "About" },
-    { href: "#contact", label: isFa ? "تماس" : "Contact" },
+    { href: "/#services", label: isFa ? "خدمات" : "Services" },
+    { href: "/#cases", label: isFa ? "نمونه‌کارها" : "Case Studies" },
+    { href: "/#about", label: isFa ? "درباره من" : "About" },
+    { href: "/#contact", label: isFa ? "تماس" : "Contact" },
   ];
 
   const socials = [

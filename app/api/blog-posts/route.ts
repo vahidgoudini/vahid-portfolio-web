@@ -22,8 +22,8 @@ export async function POST(request: NextRequest) {
     (title_fa, title_en, slug, excerpt_fa, excerpt_en, content_fa, content_en,
      cover_image_url, tags, meta_title, meta_description, meta_title_en, meta_description_en,
      is_published, focus_keyword, related_keywords, content_type, cover_image_alt,
-     categories_fa, categories_en, faq_fa, faq_en)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+     categories_fa, categories_en, faq_fa, faq_en, canonical_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
   const params = [
     body.title_fa, body.title_en, body.slug, body.excerpt_fa, body.excerpt_en,
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     body.is_published ? 1 : 0, body.focus_keyword,
     JSON.stringify(body.related_keywords || []), body.content_type, body.cover_image_alt,
     JSON.stringify(body.categories_fa || []), JSON.stringify(body.categories_en || []),
-    body.faq_fa, body.faq_en,
+    body.faq_fa, body.faq_en, body.canonical_url || null,
   ]
 
   const result: any = await query(sql, params)

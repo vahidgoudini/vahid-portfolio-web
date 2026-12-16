@@ -194,3 +194,69 @@ body {
 .animate-scroll-right {
   animation: scroll-right 30s linear infinite;
 }
+/* ===== استایل بلوک‌های کد در مقالات ===== */
+#article-content pre {
+  position: relative;
+  background: #18181b;
+  color: #e4e4e7;
+  border-radius: 0.75rem;
+  padding: 1.25rem 1rem 1rem 1rem;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 1.5rem 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+#article-content pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.7rem;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: #a1a1aa;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  z-index: 5;
+}
+
+.code-copy-btn:hover {
+  color: #fafafa;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.code-copy-btn.copied {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+/* رنگ‌بندی سینتکس (سازگار با کلاس‌های lowlight/highlight.js) */
+.hljs-comment, .hljs-quote { color: #71717a; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-tag { color: #f87171; }
+.hljs-string, .hljs-addition, .hljs-regexp { color: #4ade80; }
+.hljs-number, .hljs-literal { color: #fbbf24; }
+.hljs-title, .hljs-title.function_, .hljs-section { color: #60a5fa; }
+.hljs-built_in, .hljs-type, .hljs-class .hljs-title { color: #c084fc; }
+.hljs-attr, .hljs-attribute, .hljs-symbol, .hljs-bullet { color: #fbbf24; }
+.hljs-variable, .hljs-template-variable, .hljs-name { color: #f472b6; }
+.hljs-meta { color: #71717a; }
+.hljs-deletion { color: #f87171; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }

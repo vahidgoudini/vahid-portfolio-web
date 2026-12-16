@@ -27,5 +27,5 @@ export async function POST(request: NextRequest) {
   const bytes = await file.arrayBuffer()
   await writeFile(path.join(mediaDir, fileName), Buffer.from(bytes))
 
-  return NextResponse.json({ publicUrl: `/media/${fileName}` })
+  return NextResponse.json({ publicUrl: `/api/media/${fileName}` })
 }

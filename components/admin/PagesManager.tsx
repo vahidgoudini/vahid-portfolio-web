@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Trash2, PlusCircle, Loader2, Pencil, XCircle, FileText } from "lucide-react";
-import dynamic from 'next/dynamic';
-
-const MDEditor = dynamic(() => import('@uiw/react-md-editor'), { ssr: false });
+import { TiptapEditor } from "./TiptapEditor";
 
 export function PagesManager() {
   const [pages, setPages] = useState<any[]>([]);
@@ -104,14 +102,14 @@ export function PagesManager() {
             <input value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} placeholder="آدرس URL (مثلا: about-us)" className={inputClass} />
           </div>
 
-          <div data-color-mode="light">
+          <div>
             <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-2">محتوای صفحه (فارسی)</label>
-            <MDEditor value={formData.content_fa} onChange={(val) => setFormData({...formData, content_fa: val || ""})} height={400} />
+            <TiptapEditor content={formData.content_fa} onChange={(html) => setFormData({...formData, content_fa: html})} />
           </div>
 
-          <div data-color-mode="light" className="mt-4">
+          <div className="mt-4">
             <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-2">محتوای صفحه (انگلیسی)</label>
-            <MDEditor value={formData.content_en} onChange={(val) => setFormData({...formData, content_en: val || ""})} height={400} />
+            <TiptapEditor content={formData.content_en} onChange={(html) => setFormData({...formData, content_en: html})} />
           </div>
 
           <div className="flex gap-4 pt-2 items-center">
