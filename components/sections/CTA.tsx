@@ -19,6 +19,7 @@ export function CTA() {
   const [success, setSuccess] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", service: "", message: "" });
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,18 +34,23 @@ export function CTA() {
     const res = await fetch('/api/consultations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, turnstileToken }),
     });
 
     if (res.ok) {
       setSuccess(true);
+      setTurnstileToken("");
+      setCaptchaKey(k => k + 1);
       setForm({ name: "", phone: "", email: "", service: "", message: "" });
       setTimeout(() => {
         setIsModalOpen(false);
         setSuccess(false);
       }, 3000);
     } else {
-      alert(isFa ? "خطا در ارسال فرم" : "Error submitting form");
+      const data = await res.json().catch(() => null);
+      alert(data?.error || (isFa ? "خطا در ارسال فرم" : "Error submitting form"));
+      setTurnstileToken("");
+      setCaptchaKey(k => k + 1);
     }
     setLoading(false);
   };
@@ -105,7 +111,7 @@ export function CTA() {
                     <textarea value={form.message} onChange={e => setForm({...form, message: e.target.value})} placeholder={isFa ? "توضیحات شما" : "Your Message"} rows={3} className={inputClass}></textarea>
 
                     <div className="flex justify-center">
-                      <TurnstileWidget onVerify={setTurnstileToken} />
+                      <TurnstileWidget key={captchaKey} onVerify={setTurnstileToken} />
                     </div>
 
                     <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-white bg-vercel-black hover:bg-vercel-black/90 dark:bg-vercel-white dark:text-vercel-black dark:hover:bg-vercel-white/90 rounded-xl transition-colors disabled:opacity-50">
