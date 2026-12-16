@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion"
 import { useLanguage } from "../context/LanguageContext";
 import { Loader2, CheckCircle2, X } from "lucide-react";
@@ -10,6 +11,8 @@ import { TurnstileWidget } from "../ui/TurnstileWidget";
 export function CTA() {
   const { lang } = useLanguage();
   const isFa = lang === 'fa';
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -50,6 +53,7 @@ export function CTA() {
 
   return (
     <>
+      {mounted && createPortal(
       <AnimatePresence>
         {isModalOpen && (
           <motion.div
@@ -113,7 +117,9 @@ export function CTA() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
 
       <section id="contact" className="relative z-10 w-full max-w-6xl mx-auto py-24 px-6">
         <motion.div
