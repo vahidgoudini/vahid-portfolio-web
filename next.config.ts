@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/cases/project",
+        has: [{ type: "query", key: "slug", value: "(?<slug>.+)" }],
+        destination: "/cases/:slug",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

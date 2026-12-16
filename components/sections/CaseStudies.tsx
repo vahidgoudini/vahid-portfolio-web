@@ -80,7 +80,7 @@ export function CaseStudies() {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
             >
-              <Link href={`/cases/project?slug=${project.slug}`} className="block h-full">
+              <Link href={`/cases/${project.slug}`} className="block h-full">
                 <BorderGlow edgeSensitivity={40} glowColor="220 90 60" borderRadius={24} glowRadius={30} glowIntensity={1.2} colors={['#3b82f6', '#8b5cf6', '#ec4899']} className="group h-full">
                   <div className="relative w-full h-48 overflow-hidden">
                     <img src={project.image_url} alt={isFa ? project.title_fa : project.title_en} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
