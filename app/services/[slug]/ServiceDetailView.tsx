@@ -131,7 +131,7 @@ export function ServiceDetailView({ service, tags, related }: Props) {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/#contact"
+              href={`/?service=${encodeURIComponent(service.slug)}`}
               className="inline-flex items-center gap-2 px-6 py-3 bg-vercel-black text-vercel-white dark:bg-vercel-white dark:text-vercel-black rounded-full text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5"
             >
               <Phone size={16} />
