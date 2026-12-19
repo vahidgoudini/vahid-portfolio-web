@@ -3,6 +3,7 @@ import { query } from '../../../lib/db'
 import { requireAuth } from '../../../lib/auth'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { rateLimit, clientIp } from '@/lib/rateLimit'
+import { notifyLead } from '@/lib/notify'
 
 const PHONE_RE = /^\+?[0-9\u06F0-\u06F9\u0660-\u0669\s-]{7,20}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -52,16 +53,8 @@ export async function POST(request: NextRequest) {
     [name, phone, email || null, service || null, message || null]
   )
 
-  // اعلان اختیاری (مثلاً webhook در n8n برای ارسال به تلگرام یا بله)
-  const hook = process.env.CONSULTATION_WEBHOOK_URL
-  if (hook) {
-    fetch(hook, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'consultation', name, phone, email, service, message, created_at: new Date().toISOString() }),
-      signal: AbortSignal.timeout(5000),
-    }).catch(() => {})
-  }
+  // اعلان فوری به بله (و webhook اختیاری)
+  void notifyLead({ name, phone, email, service, message })
 
   return NextResponse.json({ success: true })
 }
